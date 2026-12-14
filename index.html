@@ -1,852 +1,1065 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simulator Multi-Bisnis & Perencanaan Arus Kas (Auto-Paste JSON)</title>
-  <style>
-    :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --primary: #d97706;
-      --primary-dark: #b45309;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --green: #059669;
-      --green-bg: #ecfdf5;
-      --red: #dc2626;
-      --blue: #2563eb;
-      --blue-bg: #eff6ff;
-      --amber-bg: #fffbeb;
-    }
-
-    * {
-      box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      margin: 0;
-      padding: 20px;
-      background: var(--bg);
-      color: var(--text);
-    }
-
-    .container {
-      max-width: 1220px;
-      margin: 0 auto;
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    header h1 {
-      margin: 0 0 4px 0;
-      font-size: 1.5rem;
-    }
-
-    header p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .shortcut-hint {
-      background: var(--blue-bg);
-      color: var(--blue);
-      border: 1px solid #bfdbfe;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 600;
-    }
-
-    /* Tab Bar Navigation */
-    .tab-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-      border-bottom: 2px solid var(--border);
-      padding-bottom: 10px;
-    }
-
-    .tab-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 14px;
-      background: #e5e7eb;
-      color: #374151;
-      border: none;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.88rem;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .tab-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-      box-shadow: 0 2px 4px rgba(217, 119, 6, 0.25);
-    }
-
-    .tab-btn:hover:not(.active) {
-      background: #d1d5db;
-    }
-
-    .tab-close {
-      font-size: 0.85rem;
-      opacity: 0.75;
-      padding: 0 4px;
-      border-radius: 4px;
-    }
-
-    .tab-close:hover {
-      opacity: 1;
-      background: rgba(0,0,0,0.15);
-    }
-
-    .btn-add-tab {
-      background: #ffffff;
-      border: 1px dashed #9ca3af;
-      color: var(--text);
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-add-tab:hover {
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
-    /* Toolbar per Tab */
-    .tab-toolbar {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 16px;
-      margin-bottom: 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .tab-name-edit {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .tab-name-edit label {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .tab-name-edit input {
-      padding: 6px 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      width: 220px;
-    }
-
-    .json-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      padding: 7px 12px;
-      border: none;
-      border-radius: 7px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.83rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .btn-primary { background: var(--primary); color: white; }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-blue { background: var(--blue-bg); color: var(--blue); border: 1px solid #bfdbfe; }
-    .btn-blue:hover { background: #dbeafe; }
-    .btn-green { background: var(--green-bg); color: var(--green); border: 1px solid #a7f3d0; }
-    .btn-green:hover { background: #d1fae5; }
-    .btn-danger { background: #fee2e2; color: var(--red); padding: 5px 9px; }
-    .btn-reset { background: #e5e7eb; color: var(--text); }
-
-    /* Grid Top */
-    .grid-top {
-      display: grid;
-      grid-template-columns: 1fr 1.25fr;
-      gap: 20px;
-      margin-bottom: 20px;
-    }
-
-    @media (max-width: 860px) {
-      .grid-top { grid-template-columns: 1fr; }
-    }
-
-    .card {
-      background: var(--card);
-      border-radius: 12px;
-      padding: 20px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-      border: 1px solid var(--border);
-      margin-bottom: 20px;
-    }
-
-    .card h2 {
-      margin: 0 0 15px 0;
-      font-size: 1.05rem;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .form-group label {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .form-group input {
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.94rem;
-      width: 100%;
-    }
-
-    .form-group input:focus {
-      outline: none;
-      border-color: var(--primary);
-    }
-
-    .summary-boxes {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-
-    .stat-box {
-      background: #f9fafb;
-      padding: 13px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-
-    .stat-box.highlight {
-      background: var(--green-bg);
-      border-color: #a7f3d0;
-    }
-
-    .stat-box span {
-      display: block;
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .stat-box strong {
-      font-size: 1.18rem;
-      color: var(--text);
-    }
-
-    .stat-box.highlight strong {
-      color: var(--green);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-    }
-
-    th, td {
-      padding: 9px 10px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      vertical-align: middle;
-    }
-
-    th {
-      background: #f9fafb;
-      font-weight: 600;
-      color: var(--muted);
-      font-size: 0.8rem;
-      position: sticky;
-      top: 0;
-      z-index: 1;
-    }
-
-    td input[type="text"], td input[type="number"] {
-      padding: 6px 8px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.88rem;
-    }
-
-    .freq-wrap {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .freq-wrap input {
-      width: 65px;
-      text-align: center;
-      font-weight: 600;
-    }
-
-    .freq-wrap span {
-      font-size: 0.82rem;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-
-    .center { text-align: center; }
-    .right { text-align: right; }
-
-    .table-actions {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 14px;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .table-scroll {
-      max-height: 520px;
-      overflow-y: auto;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-    }
-
-    tr.row-restock { background-color: var(--amber-bg); }
-    tr.row-restock:hover { background-color: #fef3c7; }
-    tr.row-harian:hover { background-color: #f9fafb; }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 99px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    .badge-restock { background: #fde68a; color: #92400e; }
-    .badge-harian { background: #e5e7eb; color: #374151; }
-
-    .item-tag {
-      display: inline-block;
-      background: #ffffff;
-      border: 1px solid #fcd34d;
-      color: #78350f;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 0.76rem;
-      margin: 2px 4px 2px 0;
-    }
-
-    .profit-pos { color: var(--green); font-weight: 600; }
-    .profit-neg { color: var(--red); font-weight: 600; }
-
-    tfoot td {
-      background: #f3f4f6;
-      font-weight: 700;
-      border-top: 2px solid var(--border);
-      position: sticky;
-      bottom: 0;
-    }
-
-    /* Modal JSON */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.5);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-box {
-      background: #ffffff;
-      border-radius: 12px;
-      max-width: 680px;
-      width: 100%;
-      padding: 20px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-    }
-
-    .modal-box h3 {
-      margin: 0 0 8px 0;
-      font-size: 1.1rem;
-    }
-
-    .modal-box p {
-      margin: 0 0 12px 0;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .modal-box textarea {
-      width: 100%;
-      height: 260px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.82rem;
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #f9fafb;
-      resize: vertical;
-    }
-
-    .modal-footer {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: #111827;
-      color: #ffffff;
-      padding: 12px 18px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s;
-      z-index: 200;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-    }
-
-    .toast.show {
-      opacity: 1;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>Simulator Multi-Bisnis & Perencanaan Arus Kas</h1>
-        <p>Buat tab terpisah untuk tiap ide usaha, lalu Export/Import JSON untuk diskusi bareng AI.</p>
-      </div>
-      <div class="shortcut-hint">
-        ⚡ Tip: Langsung tekan <b>Ctrl+V</b> (atau <b>Cmd+V</b>) di halaman ini untuk auto-import JSON dari AI!
-      </div>
-    </header>
-
-    <!-- Tab Bar -->
-    <div class="tab-bar" id="tabBar"></div>
-
-    <!-- Toolbar Tab Aktif -->
-    <div class="tab-toolbar">
-      <div class="tab-name-edit">
-        <label for="tabTitleInput">Nama Bisnis / Tab:</label>
-        <input type="text" id="tabTitleInput" placeholder="Contoh: Bubur Ayam" />
-      </div>
-      <div class="json-actions">
-        <button class="btn btn-blue" onclick="copyJsonToClipboard()">📋 Copy JSON (Buat Chat AI)</button>
-        <button class="btn btn-blue" onclick="openPasteModal()">📥 Paste JSON Manual</button>
-        <button class="btn btn-green" onclick="downloadJsonFile()">⬇️ Download .json</button>
-        <button class="btn btn-green" onclick="document.getElementById('fileInput').click()">⬆️ Upload .json</button>
-        <input type="file" id="fileInput" accept=".json,application/json" style="display:none;" onchange="uploadJsonFile(event)" />
-      </div>
-    </div>
-
-    <div class="grid-top">
-      <!-- 1. Parameter Bisnis -->
-      <div class="card" style="margin-bottom: 0;">
-        <h2>1. Parameter Operasional</h2>
-        <div class="form-grid">
-          <div class="form-group">
-            <label>Basis Takaran Bahan (Porsi)</label>
-            <input type="number" id="basisPorsi" value="30" min="1" title="Jumlah porsi acuan dari daftar harga bahan di bawah" />
-          </div>
-          <div class="form-group">
-            <label>Target Jualan / Hari (Porsi)</label>
-            <input type="number" id="targetPorsi" value="30" min="1" />
-          </div>
-          <div class="form-group">
-            <label>Harga Jual / Porsi (Rp)</label>
-            <input type="number" id="hargaJual" value="18000" step="500" />
-          </div>
-          <div class="form-group">
-            <label>Hari Jualan / Bulan</label>
-            <input type="number" id="hariBulan" value="30" min="1" max="31" />
-          </div>
-          <div class="form-group">
-            <label>Estimasi Terjual (%)</label>
-            <input type="number" id="tingkatLaku" value="100" min="1" max="100" />
-          </div>
-          <div class="form-group">
-            <label>Sewa Tempat / Bulan (Rp)</label>
-            <input type="number" id="sewaTempat" value="0" step="50000" />
-          </div>
-        </div>
-        <p style="font-size: 0.79rem; color: var(--muted); margin: 12px 0 0 0; line-height: 1.4;">
-          *<b>Basis Takaran Bahan</b> adalah acuan porsi resep di tabel bawah (misal 30 porsi). Jika <b>Target Jualan</b> diubah ke 50 porsi, biaya otomatis menyesuaikan skalanya.
-        </p>
-      </div>
-
-      <!-- 2. Ringkasan Hasil -->
-      <div class="card" style="margin-bottom: 0;">
-        <h2>2. Proyeksi Keuntungan & Arus Kas</h2>
-        <div class="summary-boxes">
-          <div class="stat-box">
-            <span>Rata-Rata Modal Riil / Hari</span>
-            <strong id="modalHarian">Rp0</strong>
-          </div>
-          <div class="stat-box">
-            <span>HPP Riil / Porsi</span>
-            <strong id="hppPorsi">Rp0</strong>
-          </div>
-          <div class="stat-box">
-            <span>Omzet / Hari</span>
-            <strong id="omzetHarian">Rp0</strong>
-          </div>
-          <div class="stat-box highlight">
-            <span>Rata-Rata Laba Bersih / Hari</span>
-            <strong id="labaHarian">Rp0</strong>
-          </div>
-          <div class="stat-box">
-            <span>Total Kas Keluar Belanja (1 Bulan)</span>
-            <strong id="totalKasKeluar">Rp0</strong>
-          </div>
-          <div class="stat-box highlight">
-            <span>Laba Bersih Tunai (1 Bulan)</span>
-            <strong id="labaBulanan">Rp0</strong>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 3. Tabel Bahan Fleksibel -->
-    <div class="card">
-      <h2>
-        <span>3. Daftar Bahan & Siklus Daya Simpan (Urut Paling Sering ke Paling Awet)</span>
-      </h2>
-      <div style="overflow-x: auto;">
-        <table id="bahanTable">
-          <thead>
-            <tr>
-              <th style="width: 170px;">Beli Setiap (...) Hari</th>
-              <th>Nama Bahan & Takaran Paket</th>
-              <th style="width: 150px;">Harga Paket Beli (Rp)</th>
-              <th class="right" style="width: 135px;">Beban Riil / Hari</th>
-              <th class="center" style="width: 90px;">Beli / Bln</th>
-              <th class="center" style="width: 80px;">Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="bahanBody"></tbody>
-        </table>
-      </div>
-
-      <div class="table-actions">
-        <button class="btn btn-primary" onclick="tambahBahan()">+ Tambah Bahan / Biaya</button>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button class="btn btn-reset" onclick="duplikatTabAktif()">📑 Duplikat Tab Ini</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 4. Tabel Planning Jadwal Belanja 1 Bulan Penuh -->
-    <div class="card">
-      <h2>
-        <span>4. Tabel Planning Belanja & Arus Kas Harian (Day 1 – Day <span id="judulHariBulan">30</span>)</span>
-        <span style="font-size: 0.8rem; color: var(--muted); font-weight: normal;">Baris kuning = Hari belanja stok tambahan (restock)</span>
-      </h2>
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 75px;">Hari</th>
-              <th style="width: 105px;">Kategori</th>
-              <th>Daftar Stok Tambahan yang Dibeli (Selain Bahan Segar Harian)</th>
-              <th class="right" style="width: 135px;">Kas Keluar Belanja</th>
-              <th class="right" style="width: 135px;">Omzet Harian</th>
-              <th class="right" style="width: 140px;">Sisa Kas Harian</th>
-            </tr>
-          </thead>
-          <tbody id="planningTableBody"></tbody>
-          <tfoot id="planningTableFoot"></tfoot>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Import/Paste JSON -->
-  <div class="modal-backdrop" id="jsonModal">
-    <div class="modal-box">
-      <h3>Import / Paste Data JSON dari AI</h3>
-      <p>Langsung paste (<b>Ctrl+V</b>) di kotak bawah ini — otomatis langsung masuk ke tab aktif!</p>
-      <textarea id="jsonTextarea" placeholder='{"namaBisnis": "Bubur Ayam Spesial", "parameter": {...}, "bahan": [...]}'></textarea>
-      <div class="modal-footer">
-        <button class="btn btn-reset" onclick="closePasteModal()">Batal</button>
-        <button class="btn btn-blue" onclick="applyJsonFromTextarea(false)">Timpa Tab Aktif</button>
-        <button class="btn btn-primary" onclick="applyJsonFromTextarea(true)">Buat sebagai Tab Baru</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
-
-  <script>
-    const STORAGE_KEY = "sim_bisnis_multitab_v1";
-
-    const templateNasgor = {
-      id: "tab-nasgor-default",
-      namaBisnis: "Nasi Goreng",
-      isFreshTemplate: false,
-      parameter: {
-        basisPorsi: 30,
-        targetPorsi: 30,
-        hargaJual: 18000,
-        hariBulan: 30,
-        tingkatLaku: 100,
-        sewaTempat: 0
-      },
-      bahan: [
-        { freq: 1, nama: "Dada ayam segar (1 kg)", harga: 41000 },
-        { freq: 1, nama: "Sayur & acar segar (sawi, kol, daun bawang, timun)", harga: 33000 },
-        { freq: 2, nama: "Gas LPG 3 kg (1 tabung)", harga: 22000 },
-        { freq: 3, nama: "Beras medium/pera (15 kg untuk 3 hari)", harga: 235000 },
-        { freq: 3, nama: "Telur ayam (7,5 kg / ± 120 butir untuk 3 hari)", harga: 215000 },
-        { freq: 7, nama: "Bakso & Sosis frozen (stok 7 hari)", harga: 235000 },
-        { freq: 7, nama: "Minyak goreng (jeriken/dus 7 liter)", harga: 150000 },
-        { freq: 7, nama: "Bawang merah & putih halus frozen (1,75kg + 875gr)", harga: 110000 },
-        { freq: 7, nama: "Bawang goreng renyah (toples besar 1,75 kg)", harga: 95000 },
-        { freq: 7, nama: "Kecap manis refill (pouch besar 1,5 kg)", harga: 75000 },
-        { freq: 7, nama: "Saus tiram, kecap asin/ikan, merica, kaldu, garam (7 hari)", harga: 70000 },
-        { freq: 14, nama: "Kemasan, sendok & plastik (1 ikat besar isi 420 set)", harga: 260000 },
-        { freq: 14, nama: "Desaku Cabe Bubuk (14 renceng / 168 sachet)", harga: 210000 },
-        { freq: 14, nama: "Kerupuk mentah (1 bal besar isi 5 kg — harga grosir)", harga: 80000 },
-        { freq: 14, nama: "Sabun cuci piring, spons, & tisu makan (stok 2 minggu)", harga: 50000 }
-      ]
-    };
-
-    const templateBubur = {
-      id: "tab-bubur-contoh",
-      namaBisnis: "Bubur Ayam (Contoh)",
-      isFreshTemplate: false,
-      parameter: {
-        basisPorsi: 40,
-        targetPorsi: 40,
-        hargaJual: 12000,
-        hariBulan: 30,
-        tingkatLaku: 100,
-        sewaTempat: 0
-      },
-      bahan: [
-        { freq: 1, nama: "Ayam suwir & ati ampela segar (1,5 kg)", harga: 58000 },
-        { freq: 1, nama: "Cakwe, daun bawang, & seledri segar", harga: 25000 },
-        { freq: 2, nama: "Gas LPG 3 kg (1 tabung)", harga: 22000 },
-        { freq: 3, nama: "Beras pulen untuk bubur (9 kg untuk 3 hari)", harga: 140000 },
-        { freq: 7, nama: "Kacang kedelai goreng (2 kg)", harga: 36000 },
-        { freq: 7, nama: "Bawang goreng (toples besar 1,5 kg)", harga: 85000 },
-        { freq: 7, nama: "Bumbu kuah kuning, kecap asin, kecap manis, kaldu (7 hari)", harga: 65000 },
-        { freq: 7, nama: "Minyak goreng (4 liter)", harga: 85000 },
-        { freq: 14, nama: "Kerupuk & emping mentah (1 bal 5 kg)", harga: 85000 },
-        { freq: 14, nama: "Mangkok kertas/styrofoam, sendok, & plastik (560 set)", harga: 310000 }
-      ]
-    };
-
-    let appState = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
-      activeTabId: templateNasgor.id,
-      tabs: [
-        JSON.parse(JSON.stringify(templateNasgor)),
-        JSON.parse(JSON.stringify(templateBubur))
-      ]
-    };
-
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.innerText = msg;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 3000);
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-    }
-
-    function getActiveTab() {
-      return appState.tabs.find(t => t.id === appState.activeTabId) || appState.tabs[0];
-    }
-
-    const formatRp = (angka) => {
-      const sign = angka < 0 ? "-" : "";
-      return sign + "Rp" + Math.abs(Math.round(angka)).toLocaleString("id-ID");
-    };
-
-    function renderTabs() {
-      const tabBar = document.getElementById("tabBar");
-      tabBar.innerHTML = "";
-
-      appState.tabs.forEach(tab => {
-        const isActive = tab.id === appState.activeTabId;
-        const btn = document.createElement("button");
-        btn.className = "tab-btn" + (isActive ? " active" : "");
-        btn.onclick = () => {
-          appState.activeTabId = tab.id;
-          saveState();
-          loadActiveTabToUI();
-        };
-
-        const titleSpan = document.createElement("span");
-        titleSpan.innerText = tab.namaBisnis || "Tanpa Nama";
-        btn.appendChild(titleSpan);
-
-        if (appState.tabs.length > 1) {
-          const closeSpan = document.createElement("span");
-          closeSpan.className = "tab-close";
-          closeSpan.innerText = "✕";
-          closeSpan.title = "Hapus tab ini";
-          closeSpan.onclick = (e) => {
-            e.stopPropagation();
-            if (confirm(`Hapus tab "${tab.namaBisnis}"?`)) {
-              appState.tabs = appState.tabs.filter(t => t.id !== tab.id);
-              if (appState.activeTabId === tab.id) {
-                appState.activeTabId = appState.tabs[0].id;
-              }
-              saveState();
-              loadActiveTabToUI();
-            }
-          };
-          btn.appendChild(closeSpan);
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simulator Multi-Bisnis & Perencanaan Arus Kas</title>
+    <style>
+      :root {
+        --bg: #f4f6f9;
+        --card: #ffffff;
+        --primary: #d97706;
+        --primary-dark: #b45309;
+        --text: #1f2937;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --green: #059669;
+        --green-bg: #ecfdf5;
+        --red: #dc2626;
+        --blue: #2563eb;
+        --blue-bg: #eff6ff;
+        --amber-bg: #fffbeb;
+      }
+
+      * {
+        box-sizing: border-box;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+
+      body {
+        margin: 0;
+        padding: 20px;
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      .container {
+        max-width: 1220px;
+        margin: 0 auto;
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      header h1 {
+        margin: 0 0 4px 0;
+        font-size: 1.5rem;
+      }
+
+      header p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .shortcut-hint {
+        background: var(--blue-bg);
+        color: var(--blue);
+        border: 1px solid #bfdbfe;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+
+      /* Tab Bar Navigation */
+      .tab-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+        border-bottom: 2px solid var(--border);
+        padding-bottom: 10px;
+      }
+
+      .tab-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        background: #e5e7eb;
+        color: #374151;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.88rem;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+
+      .tab-btn.active {
+        background: var(--primary);
+        color: #ffffff;
+        box-shadow: 0 2px 4px rgba(217, 119, 6, 0.25);
+      }
+
+      .tab-btn:hover:not(.active) {
+        background: #d1d5db;
+      }
+
+      .tab-close {
+        font-size: 0.85rem;
+        opacity: 0.75;
+        padding: 0 4px;
+        border-radius: 4px;
+      }
+
+      .tab-close:hover {
+        opacity: 1;
+        background: rgba(0, 0, 0, 0.15);
+      }
+
+      .btn-add-tab {
+        background: #ffffff;
+        border: 1px dashed #9ca3af;
+        color: var(--text);
+        padding: 7px 12px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .btn-add-tab:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+
+      /* Toolbar per Tab */
+      .tab-toolbar {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 16px;
+        margin-bottom: 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .tab-name-edit {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .tab-name-edit label {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .tab-name-edit input {
+        padding: 6px 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        width: 220px;
+      }
+
+      .json-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        padding: 7px 12px;
+        border: none;
+        border-radius: 7px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.83rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        color: white;
+      }
+      .btn-primary:hover {
+        background: var(--primary-dark);
+      }
+      .btn-blue {
+        background: var(--blue-bg);
+        color: var(--blue);
+        border: 1px solid #bfdbfe;
+      }
+      .btn-blue:hover {
+        background: #dbeafe;
+      }
+      .btn-green {
+        background: var(--green-bg);
+        color: var(--green);
+        border: 1px solid #a7f3d0;
+      }
+      .btn-green:hover {
+        background: #d1fae5;
+      }
+      .btn-danger {
+        background: #fee2e2;
+        color: var(--red);
+        padding: 5px 9px;
+      }
+      .btn-reset {
+        background: #e5e7eb;
+        color: var(--text);
+      }
+
+      /* Grid Top */
+      .grid-top {
+        display: grid;
+        grid-template-columns: 1fr 1.25fr;
+        gap: 20px;
+        margin-bottom: 20px;
+      }
+
+      @media (max-width: 860px) {
+        .grid-top {
+          grid-template-columns: 1fr;
         }
+      }
 
-        tabBar.appendChild(btn);
-      });
+      .card {
+        background: var(--card);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+        border: 1px solid var(--border);
+        margin-bottom: 20px;
+      }
 
-      const addBtn = document.createElement("button");
-      addBtn.className = "btn-add-tab";
-      addBtn.innerText = "+ Tab Baru (Siap Paste JSON)";
-      addBtn.onclick = tambahTabBaru;
-      tabBar.appendChild(addBtn);
-    }
+      .card h2 {
+        margin: 0 0 15px 0;
+        font-size: 1.05rem;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
 
-    function tambahTabBaru() {
-      const newTab = {
-        id: "tab-" + Date.now(),
-        namaBisnis: "Tab Baru (Tekan Ctrl+V)",
-        isFreshTemplate: true,
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .form-group label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+
+      .form-group input {
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 0.94rem;
+        width: 100%;
+      }
+
+      .form-group input:focus {
+        outline: none;
+        border-color: var(--primary);
+      }
+
+      .summary-boxes {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+
+      .stat-box {
+        background: #f9fafb;
+        padding: 13px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+      }
+
+      .stat-box.highlight {
+        background: var(--green-bg);
+        border-color: #a7f3d0;
+      }
+
+      .stat-box span {
+        display: block;
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+
+      .stat-box strong {
+        font-size: 1.18rem;
+        color: var(--text);
+      }
+
+      .stat-box.highlight strong {
+        color: var(--green);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.88rem;
+      }
+
+      th,
+      td {
+        padding: 9px 10px;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+        vertical-align: middle;
+      }
+
+      th {
+        background: #f9fafb;
+        font-weight: 600;
+        color: var(--muted);
+        font-size: 0.8rem;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+      }
+
+      td input[type="text"],
+      td input[type="number"] {
+        padding: 6px 8px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 0.88rem;
+      }
+
+      .freq-wrap {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .freq-wrap input {
+        width: 65px;
+        text-align: center;
+        font-weight: 600;
+      }
+
+      .freq-wrap span {
+        font-size: 0.82rem;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      .center {
+        text-align: center;
+      }
+      .right {
+        text-align: right;
+      }
+
+      .table-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 14px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .table-scroll {
+        max-height: 520px;
+        overflow-y: auto;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+      }
+
+      tr.row-restock {
+        background-color: var(--amber-bg);
+      }
+      tr.row-restock:hover {
+        background-color: #fef3c7;
+      }
+      tr.row-harian:hover {
+        background-color: #f9fafb;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 99px;
+        font-size: 0.74rem;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .badge-restock {
+        background: #fde68a;
+        color: #92400e;
+      }
+      .badge-harian {
+        background: #e5e7eb;
+        color: #374151;
+      }
+
+      .item-tag {
+        display: inline-block;
+        background: #ffffff;
+        border: 1px solid #fcd34d;
+        color: #78350f;
+        padding: 2px 7px;
+        border-radius: 6px;
+        font-size: 0.76rem;
+        margin: 2px 4px 2px 0;
+      }
+
+      .profit-pos {
+        color: var(--green);
+        font-weight: 600;
+      }
+      .profit-neg {
+        color: var(--red);
+        font-weight: 600;
+      }
+
+      tfoot td {
+        background: #f3f4f6;
+        font-weight: 700;
+        border-top: 2px solid var(--border);
+        position: sticky;
+        bottom: 0;
+      }
+
+      /* Modal JSON */
+      .modal-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 100;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal-box {
+        background: #ffffff;
+        border-radius: 12px;
+        max-width: 680px;
+        width: 100%;
+        padding: 20px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      }
+
+      .modal-box h3 {
+        margin: 0 0 8px 0;
+        font-size: 1.1rem;
+      }
+
+      .modal-box p {
+        margin: 0 0 12px 0;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+
+      .modal-box textarea {
+        width: 100%;
+        height: 260px;
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.82rem;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #f9fafb;
+        resize: vertical;
+      }
+
+      .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: #111827;
+        color: #ffffff;
+        padding: 12px 18px;
+        border-radius: 8px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s;
+        z-index: 200;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      }
+
+      .toast.show {
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div>
+          <h1>Simulator Multi-Bisnis & Perencanaan Arus Kas</h1>
+          <p>
+            Buat tab terpisah untuk tiap ide usaha, lalu Export/Import JSON
+            untuk diskusi bareng AI.
+          </p>
+        </div>
+        <div class="shortcut-hint">
+          ⚡ Tip: Langsung tekan <b>Ctrl+V</b> (atau <b>Cmd+V</b>) di halaman
+          ini untuk auto-import JSON dari AI!
+        </div>
+      </header>
+
+      <!-- Tab Bar -->
+      <div class="tab-bar" id="tabBar"></div>
+
+      <!-- Toolbar Tab Aktif -->
+      <div class="tab-toolbar">
+        <div class="tab-name-edit">
+          <label for="tabTitleInput">Nama Bisnis / Tab:</label>
+          <input
+            type="text"
+            id="tabTitleInput"
+            placeholder="Contoh: Bubur Ayam"
+          />
+        </div>
+        <div class="json-actions">
+          <button class="btn btn-blue" onclick="copyJsonToClipboard()">
+            📋 Copy JSON (Buat Chat AI)
+          </button>
+          <button class="btn btn-blue" onclick="openPasteModal()">
+            📥 Paste JSON Manual
+          </button>
+          <button class="btn btn-green" onclick="downloadJsonFile()">
+            ⬇️ Download .json
+          </button>
+          <button
+            class="btn btn-green"
+            onclick="document.getElementById('fileInput').click()"
+          >
+            ⬆️ Upload .json
+          </button>
+          <input
+            type="file"
+            id="fileInput"
+            accept=".json,application/json"
+            style="display: none"
+            onchange="uploadJsonFile(event)"
+          />
+        </div>
+      </div>
+
+      <div class="grid-top">
+        <!-- 1. Parameter Bisnis -->
+        <div class="card" style="margin-bottom: 0">
+          <h2>1. Parameter Operasional</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Basis Takaran Bahan (Porsi)</label>
+              <input
+                type="number"
+                id="basisPorsi"
+                value="30"
+                min="1"
+                title="Jumlah porsi acuan dari daftar harga bahan di bawah"
+              />
+            </div>
+            <div class="form-group">
+              <label>Target Jualan / Hari (Porsi)</label>
+              <input type="number" id="targetPorsi" value="30" min="1" />
+            </div>
+            <div class="form-group">
+              <label>Harga Jual / Porsi (Rp)</label>
+              <input type="number" id="hargaJual" value="18000" step="500" />
+            </div>
+            <div class="form-group">
+              <label>Hari Jualan / Bulan</label>
+              <input type="number" id="hariBulan" value="30" min="1" max="31" />
+            </div>
+            <div class="form-group">
+              <label>Estimasi Terjual (%)</label>
+              <input
+                type="number"
+                id="tingkatLaku"
+                value="100"
+                min="1"
+                max="100"
+              />
+            </div>
+            <div class="form-group">
+              <label>Sewa Tempat / Bulan (Rp)</label>
+              <input type="number" id="sewaTempat" value="0" step="50000" />
+            </div>
+          </div>
+          <p
+            style="
+              font-size: 0.79rem;
+              color: var(--muted);
+              margin: 12px 0 0 0;
+              line-height: 1.4;
+            "
+          >
+            *<b>Basis Takaran Bahan</b> adalah acuan porsi resep di tabel bawah
+            (misal 30 porsi). Jika <b>Target Jualan</b> diubah ke 50 porsi,
+            biaya otomatis menyesuaikan skalanya.
+          </p>
+        </div>
+
+        <!-- 2. Ringkasan Hasil -->
+        <div class="card" style="margin-bottom: 0">
+          <h2>2. Proyeksi Keuntungan & Arus Kas</h2>
+          <div class="summary-boxes">
+            <div class="stat-box">
+              <span>Rata-Rata Modal Riil / Hari</span>
+              <strong id="modalHarian">Rp0</strong>
+            </div>
+            <div class="stat-box">
+              <span>HPP Riil / Porsi</span>
+              <strong id="hppPorsi">Rp0</strong>
+            </div>
+            <div class="stat-box">
+              <span>Omzet / Hari</span>
+              <strong id="omzetHarian">Rp0</strong>
+            </div>
+            <div class="stat-box highlight">
+              <span>Rata-Rata Laba Bersih / Hari</span>
+              <strong id="labaHarian">Rp0</strong>
+            </div>
+            <div class="stat-box">
+              <span>Total Kas Keluar Belanja (1 Bulan)</span>
+              <strong id="totalKasKeluar">Rp0</strong>
+            </div>
+            <div class="stat-box highlight">
+              <span>Laba Bersih Tunai (1 Bulan)</span>
+              <strong id="labaBulanan">Rp0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Tabel Bahan Fleksibel -->
+      <div class="card">
+        <h2>
+          <span
+            >3. Daftar Bahan & Siklus Daya Simpan (Urut Paling Sering ke Paling
+            Awet)</span
+          >
+        </h2>
+        <div style="overflow-x: auto">
+          <table id="bahanTable">
+            <thead>
+              <tr>
+                <th style="width: 170px">Beli Setiap (...) Hari</th>
+                <th>Nama Bahan & Takaran Paket</th>
+                <th style="width: 150px">Harga Paket Beli (Rp)</th>
+                <th class="right" style="width: 135px">Beban Riil / Hari</th>
+                <th class="center" style="width: 90px">Beli / Bln</th>
+                <th class="center" style="width: 80px">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="bahanBody"></tbody>
+          </table>
+        </div>
+
+        <div class="table-actions">
+          <button class="btn btn-primary" onclick="tambahBahan()">
+            + Tambah Bahan / Biaya
+          </button>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <button class="btn btn-reset" onclick="duplikatTabAktif()">
+              📑 Duplikat Tab Ini
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Tabel Planning Jadwal Belanja 1 Bulan Penuh -->
+      <div class="card">
+        <h2>
+          <span
+            >4. Tabel Planning Belanja & Arus Kas Harian (Day 1 – Day
+            <span id="judulHariBulan">30</span>)</span
+          >
+          <span
+            style="font-size: 0.8rem; color: var(--muted); font-weight: normal"
+            >Baris kuning = Hari belanja stok tambahan (restock)</span
+          >
+        </h2>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 75px">Hari</th>
+                <th style="width: 105px">Kategori</th>
+                <th>
+                  Daftar Stok Tambahan yang Dibeli (Selain Bahan Segar Harian)
+                </th>
+                <th class="right" style="width: 135px">Kas Keluar Belanja</th>
+                <th class="right" style="width: 135px">Omzet Harian</th>
+                <th class="right" style="width: 140px">Sisa Kas Harian</th>
+              </tr>
+            </thead>
+            <tbody id="planningTableBody"></tbody>
+            <tfoot id="planningTableFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Import/Paste JSON -->
+    <div class="modal-backdrop" id="jsonModal">
+      <div class="modal-box">
+        <h3>Import / Paste Data JSON dari AI</h3>
+        <p>
+          Langsung paste (<b>Ctrl+V</b>) di kotak bawah ini — otomatis langsung
+          masuk ke tab aktif!
+        </p>
+        <textarea
+          id="jsonTextarea"
+          placeholder='{"namaBisnis": "Bubur Ayam Spesial", "parameter": {...}, "bahan": [...]}'
+        ></textarea>
+        <div class="modal-footer">
+          <button class="btn btn-reset" onclick="closePasteModal()">
+            Batal
+          </button>
+          <button class="btn btn-blue" onclick="applyJsonFromTextarea(false)">
+            Timpa Tab Aktif
+          </button>
+          <button class="btn btn-primary" onclick="applyJsonFromTextarea(true)">
+            Buat sebagai Tab Baru
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      const STORAGE_KEY = "sim_bisnis_multitab_v1";
+
+      const templateNasgor = {
+        id: "tab-nasgor-default",
+        namaBisnis: "Nasi Goreng",
+        isFreshTemplate: false,
         parameter: {
           basisPorsi: 30,
           targetPorsi: 30,
-          hargaJual: 15000,
+          hargaJual: 18000,
           hariBulan: 30,
           tingkatLaku: 100,
-          sewaTempat: 0
+          sewaTempat: 0,
         },
         bahan: [
-          { freq: 1, nama: "Bahan Utama Segar", harga: 50000 }
-        ]
+          { freq: 1, nama: "Dada ayam segar (1 kg)", harga: 41000 },
+          {
+            freq: 1,
+            nama: "Sayur & acar segar (sawi, kol, daun bawang, timun)",
+            harga: 33000,
+          },
+          { freq: 2, nama: "Gas LPG 3 kg (1 tabung)", harga: 22000 },
+          {
+            freq: 3,
+            nama: "Beras medium/pera (15 kg untuk 3 hari)",
+            harga: 235000,
+          },
+          {
+            freq: 3,
+            nama: "Telur ayam (7,5 kg / ± 120 butir untuk 3 hari)",
+            harga: 215000,
+          },
+          {
+            freq: 7,
+            nama: "Bakso & Sosis frozen (stok 7 hari)",
+            harga: 235000,
+          },
+          {
+            freq: 7,
+            nama: "Minyak goreng (jeriken/dus 7 liter)",
+            harga: 150000,
+          },
+          {
+            freq: 7,
+            nama: "Bawang merah & putih halus frozen (1,75kg + 875gr)",
+            harga: 110000,
+          },
+          {
+            freq: 7,
+            nama: "Bawang goreng renyah (toples besar 1,75 kg)",
+            harga: 95000,
+          },
+          {
+            freq: 7,
+            nama: "Kecap manis refill (pouch besar 1,5 kg)",
+            harga: 75000,
+          },
+          {
+            freq: 7,
+            nama: "Saus tiram, kecap asin/ikan, merica, kaldu, garam (7 hari)",
+            harga: 70000,
+          },
+          {
+            freq: 14,
+            nama: "Kemasan, sendok & plastik (1 ikat besar isi 420 set)",
+            harga: 260000,
+          },
+          {
+            freq: 14,
+            nama: "Desaku Cabe Bubuk (14 renceng / 168 sachet)",
+            harga: 210000,
+          },
+          {
+            freq: 14,
+            nama: "Kerupuk mentah (1 bal besar isi 5 kg — harga grosir)",
+            harga: 80000,
+          },
+          {
+            freq: 14,
+            nama: "Sabun cuci piring, spons, & tisu makan (stok 2 minggu)",
+            harga: 50000,
+          },
+        ],
       };
-      appState.tabs.push(newTab);
-      appState.activeTabId = newTab.id;
-      saveState();
-      loadActiveTabToUI();
-      showToast("Tab baru siap! Langsung tekan Ctrl+V untuk paste JSON.");
-    }
 
-    function duplikatTabAktif() {
-      const current = getActiveTab();
-      const copy = JSON.parse(JSON.stringify(current));
-      copy.id = "tab-" + Date.now();
-      copy.isFreshTemplate = false;
-      copy.namaBisnis = current.namaBisnis + " (Copy)";
-      appState.tabs.push(copy);
-      appState.activeTabId = copy.id;
-      saveState();
-      loadActiveTabToUI();
-      showToast("Tab berhasil diduplikat!");
-    }
+      const templateBubur = {
+        id: "tab-bubur-contoh",
+        namaBisnis: "Bubur Ayam (Contoh)",
+        isFreshTemplate: false,
+        parameter: {
+          basisPorsi: 40,
+          targetPorsi: 40,
+          hargaJual: 12000,
+          hariBulan: 30,
+          tingkatLaku: 100,
+          sewaTempat: 0,
+        },
+        bahan: [
+          {
+            freq: 1,
+            nama: "Ayam suwir & ati ampela segar (1,5 kg)",
+            harga: 58000,
+          },
+          {
+            freq: 1,
+            nama: "Cakwe, daun bawang, & seledri segar",
+            harga: 25000,
+          },
+          { freq: 2, nama: "Gas LPG 3 kg (1 tabung)", harga: 22000 },
+          {
+            freq: 3,
+            nama: "Beras pulen untuk bubur (9 kg untuk 3 hari)",
+            harga: 140000,
+          },
+          { freq: 7, nama: "Kacang kedelai goreng (2 kg)", harga: 36000 },
+          {
+            freq: 7,
+            nama: "Bawang goreng (toples besar 1,5 kg)",
+            harga: 85000,
+          },
+          {
+            freq: 7,
+            nama: "Bumbu kuah kuning, kecap asin, kecap manis, kaldu (7 hari)",
+            harga: 65000,
+          },
+          { freq: 7, nama: "Minyak goreng (4 liter)", harga: 85000 },
+          {
+            freq: 14,
+            nama: "Kerupuk & emping mentah (1 bal 5 kg)",
+            harga: 85000,
+          },
+          {
+            freq: 14,
+            nama: "Mangkok kertas/styrofoam, sendok, & plastik (560 set)",
+            harga: 310000,
+          },
+        ],
+      };
 
-    function loadActiveTabToUI() {
-      renderTabs();
-      const tab = getActiveTab();
-      document.getElementById("tabTitleInput").value = tab.namaBisnis;
-      document.getElementById("basisPorsi").value = tab.parameter.basisPorsi;
-      document.getElementById("targetPorsi").value = tab.parameter.targetPorsi;
-      document.getElementById("hargaJual").value = tab.parameter.hargaJual;
-      document.getElementById("hariBulan").value = tab.parameter.hariBulan;
-      document.getElementById("tingkatLaku").value = tab.parameter.tingkatLaku;
-      document.getElementById("sewaTempat").value = tab.parameter.sewaTempat;
+      let appState = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+        activeTabId: templateNasgor.id,
+        tabs: [
+          JSON.parse(JSON.stringify(templateNasgor)),
+          JSON.parse(JSON.stringify(templateBubur)),
+        ],
+      };
 
-      renderBahanTable();
-    }
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.innerText = msg;
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 3000);
+      }
 
-    function renderBahanTable() {
-      const tab = getActiveTab();
-      tab.bahan.sort((a, b) => a.freq - b.freq);
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      }
 
-      const basisPorsi = Math.max(1, Number(tab.parameter.basisPorsi) || 30);
-      const targetPorsi = Math.max(1, Number(tab.parameter.targetPorsi) || 30);
-      const hariBulan = Math.max(1, Number(tab.parameter.hariBulan) || 30);
-      const skalaPorsi = targetPorsi / basisPorsi;
+      function getActiveTab() {
+        return (
+          appState.tabs.find((t) => t.id === appState.activeTabId) ||
+          appState.tabs[0]
+        );
+      }
 
-      const tbody = document.getElementById("bahanBody");
-      tbody.innerHTML = "";
+      const formatRp = (angka) => {
+        const sign = angka < 0 ? "-" : "";
+        return (
+          sign + "Rp" + Math.abs(Math.round(angka)).toLocaleString("id-ID")
+        );
+      };
 
-      tab.bahan.forEach((item, index) => {
-        const freqAman = Math.max(1, Number(item.freq) || 1);
-        const biayaTerukur = item.harga * skalaPorsi;
-        const bebanHarian = biayaTerukur / freqAman;
-        const kaliBeliSebulan = Math.ceil(hariBulan / freqAman);
+      function renderTabs() {
+        const tabBar = document.getElementById("tabBar");
+        tabBar.innerHTML = "";
 
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
+        appState.tabs.forEach((tab) => {
+          const isActive = tab.id === appState.activeTabId;
+          const btn = document.createElement("button");
+          btn.className = "tab-btn" + (isActive ? " active" : "");
+          btn.onclick = () => {
+            appState.activeTabId = tab.id;
+            saveState();
+            loadActiveTabToUI();
+          };
+
+          const titleSpan = document.createElement("span");
+          titleSpan.innerText = tab.namaBisnis || "Tanpa Nama";
+          btn.appendChild(titleSpan);
+
+          if (appState.tabs.length > 1) {
+            const closeSpan = document.createElement("span");
+            closeSpan.className = "tab-close";
+            closeSpan.innerText = "✕";
+            closeSpan.title = "Hapus tab ini";
+            closeSpan.onclick = (e) => {
+              e.stopPropagation();
+              if (confirm(`Hapus tab "${tab.namaBisnis}"?`)) {
+                appState.tabs = appState.tabs.filter((t) => t.id !== tab.id);
+                if (appState.activeTabId === tab.id) {
+                  appState.activeTabId = appState.tabs[0].id;
+                }
+                saveState();
+                loadActiveTabToUI();
+              }
+            };
+            btn.appendChild(closeSpan);
+          }
+
+          tabBar.appendChild(btn);
+        });
+
+        const addBtn = document.createElement("button");
+        addBtn.className = "btn-add-tab";
+        addBtn.innerText = "+ Tab Baru (Siap Paste JSON)";
+        addBtn.onclick = tambahTabBaru;
+        tabBar.appendChild(addBtn);
+      }
+
+      function tambahTabBaru() {
+        const newTab = {
+          id: "tab-" + Date.now(),
+          namaBisnis: "Tab Baru (Tekan Ctrl+V)",
+          isFreshTemplate: true,
+          parameter: {
+            basisPorsi: 30,
+            targetPorsi: 30,
+            hargaJual: 15000,
+            hariBulan: 30,
+            tingkatLaku: 100,
+            sewaTempat: 0,
+          },
+          bahan: [{ freq: 1, nama: "Bahan Utama Segar", harga: 50000 }],
+        };
+        appState.tabs.push(newTab);
+        appState.activeTabId = newTab.id;
+        saveState();
+        loadActiveTabToUI();
+        showToast("Tab baru siap! Langsung tekan Ctrl+V untuk paste JSON.");
+      }
+
+      function duplikatTabAktif() {
+        const current = getActiveTab();
+        const copy = JSON.parse(JSON.stringify(current));
+        copy.id = "tab-" + Date.now();
+        copy.isFreshTemplate = false;
+        copy.namaBisnis = current.namaBisnis + " (Copy)";
+        appState.tabs.push(copy);
+        appState.activeTabId = copy.id;
+        saveState();
+        loadActiveTabToUI();
+        showToast("Tab berhasil diduplikat!");
+      }
+
+      function loadActiveTabToUI() {
+        renderTabs();
+        const tab = getActiveTab();
+        document.getElementById("tabTitleInput").value = tab.namaBisnis;
+        document.getElementById("basisPorsi").value = tab.parameter.basisPorsi;
+        document.getElementById("targetPorsi").value =
+          tab.parameter.targetPorsi;
+        document.getElementById("hargaJual").value = tab.parameter.hargaJual;
+        document.getElementById("hariBulan").value = tab.parameter.hariBulan;
+        document.getElementById("tingkatLaku").value =
+          tab.parameter.tingkatLaku;
+        document.getElementById("sewaTempat").value = tab.parameter.sewaTempat;
+
+        renderBahanTable();
+      }
+
+      function renderBahanTable() {
+        const tab = getActiveTab();
+        tab.bahan.sort((a, b) => a.freq - b.freq);
+
+        const basisPorsi = Math.max(1, Number(tab.parameter.basisPorsi) || 30);
+        const targetPorsi = Math.max(
+          1,
+          Number(tab.parameter.targetPorsi) || 30,
+        );
+        const hariBulan = Math.max(1, Number(tab.parameter.hariBulan) || 30);
+        const skalaPorsi = targetPorsi / basisPorsi;
+
+        const tbody = document.getElementById("bahanBody");
+        tbody.innerHTML = "";
+
+        tab.bahan.forEach((item, index) => {
+          const freqAman = Math.max(1, Number(item.freq) || 1);
+          const biayaTerukur = item.harga * skalaPorsi;
+          const bebanHarian = biayaTerukur / freqAman;
+          const kaliBeliSebulan = Math.ceil(hariBulan / freqAman);
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
           <td>
             <div class="freq-wrap">
               <input type="number" min="1" max="60" value="${freqAman}"
@@ -868,99 +1081,103 @@
             <button class="btn btn-danger" onclick="hapusBahan(${index})">Hapus</button>
           </td>
         `;
-        tbody.appendChild(tr);
-      });
-
-      hitungSemua();
-    }
-
-    function updateBahan(index, key, value) {
-      const tab = getActiveTab();
-      tab.isFreshTemplate = false;
-      tab.bahan[index][key] = value;
-      saveState();
-      renderBahanTable();
-    }
-
-    function tambahBahan() {
-      const tab = getActiveTab();
-      tab.isFreshTemplate = false;
-      tab.bahan.push({ freq: 7, nama: "Bahan / Biaya Baru", harga: 20000 });
-      saveState();
-      renderBahanTable();
-    }
-
-    function hapusBahan(index) {
-      const tab = getActiveTab();
-      tab.isFreshTemplate = false;
-      tab.bahan.splice(index, 1);
-      saveState();
-      renderBahanTable();
-    }
-
-    function hitungSemua() {
-      const tab = getActiveTab();
-      const p = tab.parameter;
-
-      const basisPorsi = Math.max(1, Number(p.basisPorsi) || 30);
-      const targetPorsi = Math.max(1, Number(p.targetPorsi) || 30);
-      const hargaJual = Number(p.hargaJual) || 0;
-      const hariBulan = Math.max(1, Number(p.hariBulan) || 30);
-      const tingkatLaku = (Number(p.tingkatLaku) || 100) / 100;
-      const sewaTempat = Number(p.sewaTempat) || 0;
-
-      document.getElementById("judulHariBulan").innerText = hariBulan;
-
-      const skalaPorsi = targetPorsi / basisPorsi;
-      const sewaHarian = sewaTempat / hariBulan;
-
-      let totalBebanRiilHarian = 0;
-      tab.bahan.forEach(item => {
-        const freqAman = Math.max(1, Number(item.freq) || 1);
-        const biayaTerukur = item.harga * skalaPorsi;
-        totalBebanRiilHarian += biayaTerukur / freqAman;
-      });
-
-      const modalHarianTotal = totalBebanRiilHarian + sewaHarian;
-      const hppPerPorsi = modalHarianTotal / targetPorsi;
-
-      const porsiTerjual = targetPorsi * tingkatLaku;
-      const omzetHarian = porsiTerjual * hargaJual;
-      const modalEfektifHarian = (totalBebanRiilHarian * tingkatLaku) + sewaHarian;
-      const labaHarian = omzetHarian - modalEfektifHarian;
-
-      const planBody = document.getElementById("planningTableBody");
-      const planFoot = document.getElementById("planningTableFoot");
-      planBody.innerHTML = "";
-
-      let totalKasBelanja = 0;
-      let totalOmzetBulan = 0;
-
-      for (let day = 1; day <= hariBulan; day++) {
-        let belanjaHariIni = 0;
-        let daftarRestock = [];
-
-        tab.bahan.forEach(item => {
-          const freqAman = Math.max(1, Number(item.freq) || 1);
-          if ((day - 1) % freqAman === 0) {
-            const biayaHariIni = (item.harga * skalaPorsi) * (freqAman === 1 ? tingkatLaku : 1);
-            belanjaHariIni += biayaHariIni;
-            if (freqAman > 1) {
-              const namaSingkat = item.nama.split("(")[0].trim();
-              daftarRestock.push(`<span class="item-tag">${namaSingkat} (${freqAman}hr)</span>`);
-            }
-          }
+          tbody.appendChild(tr);
         });
 
-        totalKasBelanja += belanjaHariIni;
-        totalOmzetBulan += omzetHarian;
+        hitungSemua();
+      }
 
-        const sisaKasHariIni = omzetHarian - belanjaHariIni;
-        const isRestock = daftarRestock.length > 0;
+      function updateBahan(index, key, value) {
+        const tab = getActiveTab();
+        tab.isFreshTemplate = false;
+        tab.bahan[index][key] = value;
+        saveState();
+        renderBahanTable();
+      }
 
-        const tr = document.createElement("tr");
-        tr.className = isRestock ? "row-restock" : "row-harian";
-        tr.innerHTML = `
+      function tambahBahan() {
+        const tab = getActiveTab();
+        tab.isFreshTemplate = false;
+        tab.bahan.push({ freq: 7, nama: "Bahan / Biaya Baru", harga: 20000 });
+        saveState();
+        renderBahanTable();
+      }
+
+      function hapusBahan(index) {
+        const tab = getActiveTab();
+        tab.isFreshTemplate = false;
+        tab.bahan.splice(index, 1);
+        saveState();
+        renderBahanTable();
+      }
+
+      function hitungSemua() {
+        const tab = getActiveTab();
+        const p = tab.parameter;
+
+        const basisPorsi = Math.max(1, Number(p.basisPorsi) || 30);
+        const targetPorsi = Math.max(1, Number(p.targetPorsi) || 30);
+        const hargaJual = Number(p.hargaJual) || 0;
+        const hariBulan = Math.max(1, Number(p.hariBulan) || 30);
+        const tingkatLaku = (Number(p.tingkatLaku) || 100) / 100;
+        const sewaTempat = Number(p.sewaTempat) || 0;
+
+        document.getElementById("judulHariBulan").innerText = hariBulan;
+
+        const skalaPorsi = targetPorsi / basisPorsi;
+        const sewaHarian = sewaTempat / hariBulan;
+
+        let totalBebanRiilHarian = 0;
+        tab.bahan.forEach((item) => {
+          const freqAman = Math.max(1, Number(item.freq) || 1);
+          const biayaTerukur = item.harga * skalaPorsi;
+          totalBebanRiilHarian += biayaTerukur / freqAman;
+        });
+
+        const modalHarianTotal = totalBebanRiilHarian + sewaHarian;
+        const hppPerPorsi = modalHarianTotal / targetPorsi;
+
+        const porsiTerjual = targetPorsi * tingkatLaku;
+        const omzetHarian = porsiTerjual * hargaJual;
+        const modalEfektifHarian =
+          totalBebanRiilHarian * tingkatLaku + sewaHarian;
+        const labaHarian = omzetHarian - modalEfektifHarian;
+
+        const planBody = document.getElementById("planningTableBody");
+        const planFoot = document.getElementById("planningTableFoot");
+        planBody.innerHTML = "";
+
+        let totalKasBelanja = 0;
+        let totalOmzetBulan = 0;
+
+        for (let day = 1; day <= hariBulan; day++) {
+          let belanjaHariIni = 0;
+          let daftarRestock = [];
+
+          tab.bahan.forEach((item) => {
+            const freqAman = Math.max(1, Number(item.freq) || 1);
+            if ((day - 1) % freqAman === 0) {
+              const biayaHariIni =
+                item.harga * skalaPorsi * (freqAman === 1 ? tingkatLaku : 1);
+              belanjaHariIni += biayaHariIni;
+              if (freqAman > 1) {
+                const namaSingkat = item.nama.split("(")[0].trim();
+                daftarRestock.push(
+                  `<span class="item-tag">${namaSingkat} (${freqAman}hr)</span>`,
+                );
+              }
+            }
+          });
+
+          totalKasBelanja += belanjaHariIni;
+          totalOmzetBulan += omzetHarian;
+
+          const sisaKasHariIni = omzetHarian - belanjaHariIni;
+          const isRestock = daftarRestock.length > 0;
+
+          const tr = document.createElement("tr");
+          tr.className = isRestock ? "row-restock" : "row-harian";
+          tr.innerHTML = `
           <td><strong>Day ${day}</strong></td>
           <td>
             <span class="badge ${isRestock ? "badge-restock" : "badge-harian"}">
@@ -976,13 +1193,13 @@
             ${formatRp(sisaKasHariIni)}
           </td>
         `;
-        planBody.appendChild(tr);
-      }
+          planBody.appendChild(tr);
+        }
 
-      const totalKasDenganSewa = totalKasBelanja + sewaTempat;
-      const labaTunaiBulanan = totalOmzetBulan - totalKasDenganSewa;
+        const totalKasDenganSewa = totalKasBelanja + sewaTempat;
+        const labaTunaiBulanan = totalOmzetBulan - totalKasDenganSewa;
 
-      planFoot.innerHTML = `
+        planFoot.innerHTML = `
         <tr>
           <td colspan="3">TOTAL SELAMA ${hariBulan} HARI</td>
           <td class="right">${formatRp(totalKasBelanja)}</td>
@@ -991,215 +1208,253 @@
         </tr>
       `;
 
-      document.getElementById("modalHarian").innerText = formatRp(modalEfektifHarian);
-      document.getElementById("hppPorsi").innerText = formatRp(hppPerPorsi);
-      document.getElementById("omzetHarian").innerText = formatRp(omzetHarian);
-      document.getElementById("labaHarian").innerText = formatRp(labaHarian);
-      document.getElementById("totalKasKeluar").innerText = formatRp(totalKasDenganSewa);
-      document.getElementById("labaBulanan").innerText = formatRp(labaTunaiBulanan);
-    }
+        document.getElementById("modalHarian").innerText =
+          formatRp(modalEfektifHarian);
+        document.getElementById("hppPorsi").innerText = formatRp(hppPerPorsi);
+        document.getElementById("omzetHarian").innerText =
+          formatRp(omzetHarian);
+        document.getElementById("labaHarian").innerText = formatRp(labaHarian);
+        document.getElementById("totalKasKeluar").innerText =
+          formatRp(totalKasDenganSewa);
+        document.getElementById("labaBulanan").innerText =
+          formatRp(labaTunaiBulanan);
+      }
 
-    document.getElementById("tabTitleInput").addEventListener("input", (e) => {
-      const tab = getActiveTab();
-      tab.isFreshTemplate = false;
-      tab.namaBisnis = e.target.value;
-      saveState();
-      renderTabs();
-    });
+      document
+        .getElementById("tabTitleInput")
+        .addEventListener("input", (e) => {
+          const tab = getActiveTab();
+          tab.isFreshTemplate = false;
+          tab.namaBisnis = e.target.value;
+          saveState();
+          renderTabs();
+        });
 
-    ["basisPorsi", "targetPorsi", "hargaJual", "hariBulan", "tingkatLaku", "sewaTempat"].forEach(id => {
-      document.getElementById(id).addEventListener("input", (e) => {
+      [
+        "basisPorsi",
+        "targetPorsi",
+        "hargaJual",
+        "hariBulan",
+        "tingkatLaku",
+        "sewaTempat",
+      ].forEach((id) => {
+        document.getElementById(id).addEventListener("input", (e) => {
+          const tab = getActiveTab();
+          tab.isFreshTemplate = false;
+          tab.parameter[id] = Number(e.target.value);
+          saveState();
+          renderBahanTable();
+        });
+      });
+
+      // === FITUR EXPORT / IMPORT & GLOBAL AUTO-PASTE JSON ===
+      function getExportObject() {
         const tab = getActiveTab();
-        tab.isFreshTemplate = false;
-        tab.parameter[id] = Number(e.target.value);
-        saveState();
-        renderBahanTable();
-      });
-    });
+        return {
+          namaBisnis: tab.namaBisnis,
+          parameter: tab.parameter,
+          bahan: tab.bahan,
+        };
+      }
 
-    // === FITUR EXPORT / IMPORT & GLOBAL AUTO-PASTE JSON ===
-    function getExportObject() {
-      const tab = getActiveTab();
-      return {
-        namaBisnis: tab.namaBisnis,
-        parameter: tab.parameter,
-        bahan: tab.bahan
-      };
-    }
+      function copyJsonToClipboard() {
+        const jsonStr = JSON.stringify(getExportObject(), null, 2);
+        navigator.clipboard
+          .writeText(jsonStr)
+          .then(() => {
+            showToast("JSON berhasil di-copy! Siap di-paste ke chat AI.");
+          })
+          .catch(() => {
+            document.getElementById("jsonTextarea").value = jsonStr;
+            document.getElementById("jsonModal").classList.add("open");
+          });
+      }
 
-    function copyJsonToClipboard() {
-      const jsonStr = JSON.stringify(getExportObject(), null, 2);
-      navigator.clipboard.writeText(jsonStr).then(() => {
-        showToast("JSON berhasil di-copy! Siap di-paste ke chat AI.");
-      }).catch(() => {
-        document.getElementById("jsonTextarea").value = jsonStr;
+      function downloadJsonFile() {
+        const data = getExportObject();
+        const jsonStr = JSON.stringify(data, null, 2);
+        const blob = new Blob([jsonStr], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const slug = (data.namaBisnis || "bisnis")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-");
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `simulasi-${slug}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`File simulasi-${slug}.json terunduh!`);
+      }
+
+      function openPasteModal() {
+        const ta = document.getElementById("jsonTextarea");
+        ta.value = "";
         document.getElementById("jsonModal").classList.add("open");
-      });
-    }
-
-    function downloadJsonFile() {
-      const data = getExportObject();
-      const jsonStr = JSON.stringify(data, null, 2);
-      const blob = new Blob([jsonStr], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const slug = (data.namaBisnis || "bisnis").toLowerCase().replace(/[^a-z0-9]+/g, "-");
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `simulasi-${slug}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast(`File simulasi-${slug}.json terunduh!`);
-    }
-
-    function openPasteModal() {
-      const ta = document.getElementById("jsonTextarea");
-      ta.value = "";
-      document.getElementById("jsonModal").classList.add("open");
-      setTimeout(() => ta.focus(), 50);
-    }
-
-    function closePasteModal() {
-      document.getElementById("jsonModal").classList.remove("open");
-    }
-
-    function validasiDanParseJson(rawText) {
-      // Ekstrak blok JSON meski tercampur teks biasa atau markdown ```json ... ```
-      let cleaned = rawText.trim();
-      const fenceMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
-      if (fenceMatch) {
-        cleaned = fenceMatch[1].trim();
-      } else {
-        const firstBrace = cleaned.indexOf("{");
-        const lastBrace = cleaned.lastIndexOf("}");
-        if (firstBrace !== -1 && lastBrace > firstBrace) {
-          cleaned = cleaned.slice(firstBrace, lastBrace + 1);
-        }
+        setTimeout(() => ta.focus(), 50);
       }
 
-      const parsed = JSON.parse(cleaned);
-      if (!parsed.parameter || !Array.isArray(parsed.bahan)) {
-        throw new Error("Struktur JSON tidak valid (butuh 'parameter' dan 'bahan').");
+      function closePasteModal() {
+        document.getElementById("jsonModal").classList.remove("open");
       }
-      return {
-        namaBisnis: parsed.namaBisnis || "Bisnis Import",
-        parameter: {
-          basisPorsi: Number(parsed.parameter.basisPorsi) || 30,
-          targetPorsi: Number(parsed.parameter.targetPorsi) || 30,
-          hargaJual: Number(parsed.parameter.hargaJual) || 15000,
-          hariBulan: Number(parsed.parameter.hariBulan) || 30,
-          tingkatLaku: Number(parsed.parameter.tingkatLaku) || 100,
-          sewaTempat: Number(parsed.parameter.sewaTempat) || 0
-        },
-        bahan: parsed.bahan.map(b => ({
-          freq: Math.max(1, Number(b.freq) || 1),
-          nama: String(b.nama || "Bahan"),
-          harga: Number(b.harga) || 0
-        }))
-      };
-    }
 
-    function applyJsonFromTextarea(asNewTab) {
-      try {
-        const cleanData = validasiDanParseJson(document.getElementById("jsonTextarea").value);
-        if (asNewTab) {
-          const newTab = { id: "tab-" + Date.now(), isFreshTemplate: false, ...cleanData };
-          appState.tabs.push(newTab);
-          appState.activeTabId = newTab.id;
-          showToast(`✅ Tab baru "${newTab.namaBisnis}" otomatis dibuat!`);
+      function validasiDanParseJson(rawText) {
+        // Ekstrak blok JSON meski tercampur teks biasa atau markdown ```json ... ```
+        let cleaned = rawText.trim();
+        const fenceMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+        if (fenceMatch) {
+          cleaned = fenceMatch[1].trim();
         } else {
-          const current = getActiveTab();
-          current.isFreshTemplate = false;
-          current.namaBisnis = cleanData.namaBisnis;
-          current.parameter = cleanData.parameter;
-          current.bahan = cleanData.bahan;
-          showToast(`✅ Tab "${current.namaBisnis}" berhasil diperbarui!`);
+          const firstBrace = cleaned.indexOf("{");
+          const lastBrace = cleaned.lastIndexOf("}");
+          if (firstBrace !== -1 && lastBrace > firstBrace) {
+            cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+          }
         }
-        saveState();
-        loadActiveTabToUI();
-        closePasteModal();
-      } catch (err) {
-        alert("Gagal membaca JSON: " + err.message);
+
+        const parsed = JSON.parse(cleaned);
+        if (!parsed.parameter || !Array.isArray(parsed.bahan)) {
+          throw new Error(
+            "Struktur JSON tidak valid (butuh 'parameter' dan 'bahan').",
+          );
+        }
+        return {
+          namaBisnis: parsed.namaBisnis || "Bisnis Import",
+          parameter: {
+            basisPorsi: Number(parsed.parameter.basisPorsi) || 30,
+            targetPorsi: Number(parsed.parameter.targetPorsi) || 30,
+            hargaJual: Number(parsed.parameter.hargaJual) || 15000,
+            hariBulan: Number(parsed.parameter.hariBulan) || 30,
+            tingkatLaku: Number(parsed.parameter.tingkatLaku) || 100,
+            sewaTempat: Number(parsed.parameter.sewaTempat) || 0,
+          },
+          bahan: parsed.bahan.map((b) => ({
+            freq: Math.max(1, Number(b.freq) || 1),
+            nama: String(b.nama || "Bahan"),
+            harga: Number(b.harga) || 0,
+          })),
+        };
       }
-    }
 
-    // Auto-import langsung saat paste di dalam textarea modal
-    document.getElementById("jsonTextarea").addEventListener("paste", () => {
-      setTimeout(() => {
+      function applyJsonFromTextarea(asNewTab) {
         try {
-          validasiDanParseJson(document.getElementById("jsonTextarea").value);
-          applyJsonFromTextarea(false);
-        } catch (e) {
-          // Biarkan user melihat pesan jika formatnya belum lengkap
-        }
-      }, 30);
-    });
-
-    // Global Auto-Paste: Tekan Ctrl+V / Cmd+V di mana saja pada halaman langsung auto-import!
-    document.addEventListener("paste", (e) => {
-      const activeEl = document.activeElement;
-      const isTypingInInput = activeEl && (
-        activeEl.tagName === "INPUT" ||
-        activeEl.tagName === "TEXTAREA" ||
-        activeEl.isContentEditable
-      );
-
-      // Jangan ganggu jika user sedang mengetik di kolom nama bahan / angka
-      if (isTypingInInput) return;
-
-      const pastedText = (e.clipboardData || window.clipboardData).getData("text");
-      if (!pastedText || !pastedText.includes("{")) return;
-
-      try {
-        const cleanData = validasiDanParseJson(pastedText);
-        e.preventDefault();
-
-        const current = getActiveTab();
-        const isSameBusiness = current.namaBisnis.trim().toLowerCase() === cleanData.namaBisnis.trim().toLowerCase();
-
-        // Jika tab masih baru/kosong atau nama bisnisnya persis sama, timpa tab aktif.
-        // Jika berbeda, otomatis buatkan tab baru agar data lama tidak tertimpa.
-        if (current.isFreshTemplate || isSameBusiness) {
-          current.isFreshTemplate = false;
-          current.namaBisnis = cleanData.namaBisnis;
-          current.parameter = cleanData.parameter;
-          current.bahan = cleanData.bahan;
-          showToast(`⚡ Auto-Paste: Tab "${current.namaBisnis}" diperbarui!`);
-        } else {
-          const newTab = { id: "tab-" + Date.now(), isFreshTemplate: false, ...cleanData };
-          appState.tabs.push(newTab);
-          appState.activeTabId = newTab.id;
-          showToast(`⚡ Auto-Paste: Tab baru "${newTab.namaBisnis}" dibuat!`);
-        }
-
-        saveState();
-        loadActiveTabToUI();
-      } catch (err) {
-        // Jika teks yang di-paste bukan JSON simulator yang valid, abaikan diam-diam
-      }
-    });
-
-    function uploadJsonFile(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const cleanData = validasiDanParseJson(e.target.result);
-          const newTab = { id: "tab-" + Date.now(), isFreshTemplate: false, ...cleanData };
-          appState.tabs.push(newTab);
-          appState.activeTabId = newTab.id;
+          const cleanData = validasiDanParseJson(
+            document.getElementById("jsonTextarea").value,
+          );
+          if (asNewTab) {
+            const newTab = {
+              id: "tab-" + Date.now(),
+              isFreshTemplate: false,
+              ...cleanData,
+            };
+            appState.tabs.push(newTab);
+            appState.activeTabId = newTab.id;
+            showToast(`✅ Tab baru "${newTab.namaBisnis}" otomatis dibuat!`);
+          } else {
+            const current = getActiveTab();
+            current.isFreshTemplate = false;
+            current.namaBisnis = cleanData.namaBisnis;
+            current.parameter = cleanData.parameter;
+            current.bahan = cleanData.bahan;
+            showToast(`✅ Tab "${current.namaBisnis}" berhasil diperbarui!`);
+          }
           saveState();
           loadActiveTabToUI();
-          showToast(`File "${file.name}" berhasil dimuat ke tab baru!`);
+          closePasteModal();
         } catch (err) {
-          alert("File JSON tidak valid: " + err.message);
+          alert("Gagal membaca JSON: " + err.message);
         }
-        event.target.value = "";
-      };
-      reader.readAsText(file);
-    }
+      }
 
-    loadActiveTabToUI();
-  </script>
-</body>
+      // Auto-import langsung saat paste di dalam textarea modal
+      document.getElementById("jsonTextarea").addEventListener("paste", () => {
+        setTimeout(() => {
+          try {
+            validasiDanParseJson(document.getElementById("jsonTextarea").value);
+            applyJsonFromTextarea(false);
+          } catch (e) {
+            // Biarkan user melihat pesan jika formatnya belum lengkap
+          }
+        }, 30);
+      });
+
+      // Global Auto-Paste: Tekan Ctrl+V / Cmd+V di mana saja pada halaman langsung auto-import!
+      document.addEventListener("paste", (e) => {
+        const activeEl = document.activeElement;
+        const isTypingInInput =
+          activeEl &&
+          (activeEl.tagName === "INPUT" ||
+            activeEl.tagName === "TEXTAREA" ||
+            activeEl.isContentEditable);
+
+        // Jangan ganggu jika user sedang mengetik di kolom nama bahan / angka
+        if (isTypingInInput) return;
+
+        const pastedText = (e.clipboardData || window.clipboardData).getData(
+          "text",
+        );
+        if (!pastedText || !pastedText.includes("{")) return;
+
+        try {
+          const cleanData = validasiDanParseJson(pastedText);
+          e.preventDefault();
+
+          const current = getActiveTab();
+          const isSameBusiness =
+            current.namaBisnis.trim().toLowerCase() ===
+            cleanData.namaBisnis.trim().toLowerCase();
+
+          // Jika tab masih baru/kosong atau nama bisnisnya persis sama, timpa tab aktif.
+          // Jika berbeda, otomatis buatkan tab baru agar data lama tidak tertimpa.
+          if (current.isFreshTemplate || isSameBusiness) {
+            current.isFreshTemplate = false;
+            current.namaBisnis = cleanData.namaBisnis;
+            current.parameter = cleanData.parameter;
+            current.bahan = cleanData.bahan;
+            showToast(`⚡ Auto-Paste: Tab "${current.namaBisnis}" diperbarui!`);
+          } else {
+            const newTab = {
+              id: "tab-" + Date.now(),
+              isFreshTemplate: false,
+              ...cleanData,
+            };
+            appState.tabs.push(newTab);
+            appState.activeTabId = newTab.id;
+            showToast(`⚡ Auto-Paste: Tab baru "${newTab.namaBisnis}" dibuat!`);
+          }
+
+          saveState();
+          loadActiveTabToUI();
+        } catch (err) {
+          // Jika teks yang di-paste bukan JSON simulator yang valid, abaikan diam-diam
+        }
+      });
+
+      function uploadJsonFile(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const cleanData = validasiDanParseJson(e.target.result);
+            const newTab = {
+              id: "tab-" + Date.now(),
+              isFreshTemplate: false,
+              ...cleanData,
+            };
+            appState.tabs.push(newTab);
+            appState.activeTabId = newTab.id;
+            saveState();
+            loadActiveTabToUI();
+            showToast(`File "${file.name}" berhasil dimuat ke tab baru!`);
+          } catch (err) {
+            alert("File JSON tidak valid: " + err.message);
+          }
+          event.target.value = "";
+        };
+        reader.readAsText(file);
+      }
+
+      loadActiveTabToUI();
+    </script>
+  </body>
 </html>
